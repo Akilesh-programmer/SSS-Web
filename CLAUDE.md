@@ -15,4 +15,8 @@ Commands: `npm run dev` (:5173), `npm run lint`, `npm run build`. Never run `npm
 - Phone calls go through `CallLink` / `useCall().startCall()` (`src/contexts/CallProvider.jsx`). On a phone it dials; on a computer it shows "Calling isn't available on this device" with the number and a copy button. Do not add raw `tel:` links; numbers live in `src/utils/phone.js`.
 - API base URL comes from `siteConfig.api.baseUrl` (`VITE_API_URL`). Locally: `http://localhost:4000`.
 - Do not change the static doctor pages, SEO pre-rendering or sitemap in this phase. `src/data/DoctorDepartmentData.js` stays as is; the booking flow gets doctors from the API and matches website doctors by `webId` (= website `id`).
+- Booking flow: `src/Components/booking/` (`BookingModal` lazy-loaded by `AppointmentProvider`, `BookingFlow` steps doctor → slot → details → payment → done). API calls only through `src/services/bookingApi.js`; helpers in `src/utils/bookingFormat.js`, `bookingPatient.js` (same validation rules as the API), `razorpay.js` (loads Checkout on demand). Amount, dates and slot rules always come from the API.
+- `BookDoctorButton` adds "Book Appointment" to doctor cards only while the flag is on (the cards' old buttons were removed on request; with the flag off they look unchanged).
+- `vercel.json` CSP allows `checkout.razorpay.com` (script, frame), `api.razorpay.com` (frame) and `api.ssshospitals.in` + `lumberjack.razorpay.com` (connect). Change it if the API URL changes.
+- Copy `.env.example` to `.env.local` to try booking locally (needs the SSS-Appointments API running).
 - Run `npm run lint` and `npm run build` before committing.
