@@ -54,6 +54,7 @@ SSS Super Speciality Hospital is a tertiary healthcare institution in Erode, Tam
 - [Radiology](https://ssshospitals.in/specialities/radiology): Digital X-ray, CT scan, 3D/4D ultrasound, Doppler
 - [Anaesthesiology](https://ssshospitals.in/specialities/anaesthesiology): Critical care, pain management, perioperative care
 - [Vascular Surgery](https://ssshospitals.in/specialities/vascular-surgery): Varicose veins laser, DVT, PAD, AV fistula
+- [Medical and Hemato Oncology](https://ssshospitals.in/specialities/medical-and-hemato-oncology): Chemotherapy, immunotherapy, targeted therapy, leukemia, lymphoma, myeloma
 - [Master Health Checkup](https://ssshospitals.in/specialities/master-health-check-up): Preventive screening packages
 
 ### Key Medical Specialists
