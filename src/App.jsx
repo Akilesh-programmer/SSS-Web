@@ -1,12 +1,10 @@
 /* eslint-disable no-unused-vars */
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
-import { useAppointment } from "./contexts/AppointmentContext";
 
 // Critical UI components - load immediately
 import Navigation from "./Components/ui/Navigation";
 import Footer from "./Components/ui/Footer";
-import AppointmentPopup from "./Components/ui/AppointmentPopup";
 import ScrollToTop from "./Components/ui/ScrollToTop";
 import PageWrapper from "./Components/ui/PageWrapper";
 import FloatingAppointmentButton from "./Components/ui/FloatingAppointmentButton";
@@ -248,8 +246,6 @@ const RoomsPage = () => {
 };
 
 function App() {
-  const { isAppointmentOpen, closeAppointment } = useAppointment();
-
   return (
     <ErrorBoundary>
       <div className="font-primary min-h-screen">
@@ -293,11 +289,6 @@ function App() {
           </Routes>
         </main>
 
-        {/* Global Appointment Popup */}
-        <AppointmentPopup
-          isOpen={isAppointmentOpen}
-          onClose={closeAppointment}
-        />
         <FloatingAppointmentButton />
       </div>
     </ErrorBoundary>

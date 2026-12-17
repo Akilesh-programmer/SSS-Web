@@ -315,4 +315,12 @@
     <priority>0.7</priority>
   </url>
   
+  <!-- Medical and Hemato Oncology -->
+  <url>
+    <loc>https://ssshospitals.in/specialities/medical-and-hemato-oncology</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  
 </urlset>
