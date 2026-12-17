@@ -28,3 +28,6 @@ VERCEL_DEPLOYMENT_GUIDE.md
 .env*
 Dr LIST.xlsx
 urls-for-indexing.txt
+
+# Template for local env files is committed
+!.env.example
