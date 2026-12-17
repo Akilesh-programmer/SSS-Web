@@ -13,6 +13,7 @@ import { FaSort, FaFilterCircleXmark } from "react-icons/fa6";
 import { departments, doctors } from "../../data/DoctorDepartmentData";
 import HeroSection from "../ui/HeroSection";
 import ModalPortal from "../ui/ModalPortal";
+import BookDoctorButton from "../booking/BookDoctorButton";
 
 // Local background images
 const BG1 = "/assets/heroes/main-1.avif";
@@ -592,7 +593,12 @@ const DoctorsPage = () => {
                           )}
                         </div>
 
-                        {/* Quick Action Button removed per request */}
+                        {/* Quick Action Button removed per request; shown again only with online booking on */}
+                        <BookDoctorButton
+                          doctorWebId={doctor.id}
+                          doctorName={doctor.name}
+                          className="w-full"
+                        />
                       </div>
                     </motion.div>
                   );
@@ -758,6 +764,13 @@ const DoctorsPage = () => {
                   </div>
 
                   {/* Removed action buttons and hospital info per request */}
+                  <div className="mt-6 flex justify-center">
+                    <BookDoctorButton
+                      doctorWebId={selectedDoctor.id}
+                      doctorName={selectedDoctor.name}
+                      onBeforeOpen={closeModal}
+                    />
+                  </div>
                 </div>
               </motion.div>
             </motion.div>

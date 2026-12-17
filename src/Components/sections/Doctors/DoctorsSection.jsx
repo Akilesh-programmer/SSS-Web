@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 import { doctors } from "../../../data/DoctorDepartmentData";
 import DefaultDoctorAvatar from "../../ui/DefaultDoctorAvatar";
+import BookDoctorButton from "../../booking/BookDoctorButton";
 
 const DoctorsSection = ({ limit }) => {
   const listRef = useRef(null);
@@ -366,9 +367,8 @@ const DoctorsSection = ({ limit }) => {
                   .toLowerCase()
                   .replace(/[^a-z0-9]+/g, "-") || `doctor-${idx}`;
               return (
-                <motion.button
+                <motion.div
                   key={keyId}
-                  type="button"
                   whileHover={{ y: -5, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   className="group flex-shrink-0 w-80 sm:w-96 snap-center"
@@ -419,6 +419,11 @@ const DoctorsSection = ({ limit }) => {
                       </p>
 
                       {/* only study (qualification) and specialty shown on cards */}
+                      <BookDoctorButton
+                        doctorWebId={doctor.id}
+                        doctorName={doctor.name}
+                        className="relative z-10 mt-1"
+                      />
                     </div>
 
                     {/* Hover overlay */}
@@ -428,7 +433,7 @@ const DoctorsSection = ({ limit }) => {
                       className="absolute inset-0 bg-gradient-to-t from-blue-600/5 to-transparent rounded-2xl pointer-events-none"
                     />
                   </div>
-                </motion.button>
+                </motion.div>
               );
             })}
           </motion.div>
