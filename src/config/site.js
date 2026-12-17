@@ -134,6 +134,8 @@ export const SITE_CONFIG = {
     enableTestimonials: true,
     enableVirtualTour: true,
     enableAppointmentBooking: true,
+    // Online booking with payment (SSS-Appointments API). Off unless VITE_ONLINE_BOOKING=true.
+    onlineBooking: import.meta.env.VITE_ONLINE_BOOKING === "true",
     enableNewsletter: false,
     enableBlog: false,
     enableCookieConsent: false,
