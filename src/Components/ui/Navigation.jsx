@@ -6,6 +6,8 @@ const sssLogo = sssLogoLocal;
 const logoFullLocal = "/assets/logos/full-logo.avif";
 const logoFull = logoFullLocal;
 import { FaBars, FaTimes, FaAmbulance, FaPhone } from "react-icons/fa";
+import useCall from "../../contexts/useCall";
+import { PHONES } from "../../utils/phone";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -123,8 +125,9 @@ const Navigation = () => {
     setIsMenuOpen(false);
   }, [location.pathname]);
 
+  const { startCall } = useCall();
   const handleEmergencyClick = () => {
-    window.location.href = "tel:+91 8925931193";
+    startCall({ number: PHONES.emergency, label: "our 24/7 emergency line" });
   };
 
   const handleNavigation = (path) => {

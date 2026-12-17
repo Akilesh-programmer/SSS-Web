@@ -15,6 +15,8 @@ import {
 import { SiX } from "react-icons/si";
 import CallModal from "../ui/CallModal";
 import HeroSection from "../ui/HeroSection";
+import useCall from "../../contexts/useCall";
+import { PHONES } from "../../utils/phone";
 
 const BG1 = "/assets/heroes/main-1.avif";
 const BG2 = "/assets/heroes/main-2.avif";
@@ -86,6 +88,7 @@ const Contact = () => {
 
   // Modal state for call options
   const [callModalOpen, setCallModalOpen] = useState(false);
+  const { startCall } = useCall();
 
   const handleInfoClick = (info) => {
     if (info.id === "hospital-lines") {
@@ -131,7 +134,11 @@ const Contact = () => {
       icon: FaAmbulance,
       title: "Emergency",
       subtitle: "Call immediately",
-      action: () => window.open("tel:+918925931193"),
+      action: () =>
+        startCall({
+          number: PHONES.emergency,
+          label: "our 24/7 emergency line",
+        }),
       color:
         "bg-gradient-to-r from-red-100 to-rose-200 hover:from-red-200 hover:to-rose-300 text-red-700 hover:text-red-800",
     },

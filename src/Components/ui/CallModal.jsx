@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaPhone, FaWhatsapp, FaTimes } from "react-icons/fa";
 import { createPortal } from "react-dom";
+import CallLink from "./CallLink";
 
 const CallModal = ({
   isOpen,
@@ -55,8 +56,9 @@ const CallModal = ({
           {/* Contact Options */}
           <div className="space-y-3">
             {/* Primary Phone */}
-            <a
-              href={`tel:${formatPhoneNumber(primaryNumber)}`}
+            <CallLink
+              number={primaryNumber}
+              label="the hospital"
               onClick={onClose}
               className="flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 transition-all duration-200 group"
             >
@@ -68,12 +70,13 @@ const CallModal = ({
                   {primaryNumber}
                 </div>
               </div>
-            </a>
+            </CallLink>
 
             {/* Secondary Phone */}
             {secondaryNumber && secondaryNumber !== primaryNumber && (
-              <a
-                href={`tel:${formatPhoneNumber(secondaryNumber)}`}
+              <CallLink
+                number={secondaryNumber}
+                label="the hospital"
                 onClick={onClose}
                 className="flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50 transition-all duration-200 group"
               >
@@ -85,7 +88,7 @@ const CallModal = ({
                     {secondaryNumber}
                   </div>
                 </div>
-              </a>
+              </CallLink>
             )}
 
             {/* WhatsApp */}

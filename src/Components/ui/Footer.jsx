@@ -14,6 +14,8 @@ import {
   FaAmbulance,
 } from "react-icons/fa";
 import { SiX } from "react-icons/si";
+import CallLink from "./CallLink";
+import { PHONES } from "../../utils/phone";
 
 // Small Counter component — renders final value for SSG, counts 0 -> end in browser
 function Counter({
@@ -210,21 +212,23 @@ export default function Footer() {
                   <span className="sr-only">Hospital Lines</span>
                 </p>
                 <div className="space-y-1">
-                  <a
-                    href="tel:04242888777"
+                  <CallLink
+                    number={PHONES.hospital}
+                    label="the hospital"
                     className="flex items-center gap-2 text-teal-300 hover:text-teal-200 transition-colors text-sm"
                     itemProp="telephone"
                   >
                     <FaPhoneAlt className="text-xs" />
                     0424 - 2888777
-                  </a>
-                  <a
-                    href="tel:+917729888777"
+                  </CallLink>
+                  <CallLink
+                    number={PHONES.appointments}
+                    label="the hospital"
                     className="flex items-center gap-2 text-teal-300 hover:text-teal-200 transition-colors text-sm"
                   >
                     <FaPhoneAlt className="text-xs" />
                     +91 7729 888777
-                  </a>
+                  </CallLink>
                 </div>
               </div>
 
@@ -262,8 +266,9 @@ export default function Footer() {
               <span>Emergency</span>
             </h2>
 
-            <a
-              href="tel:+918925931193"
+            <CallLink
+              number={PHONES.emergency}
+              label="our 24/7 emergency line"
               className="block bg-gradient-to-r from-red-600 to-red-700 rounded-xl p-4 hover:from-red-700 hover:to-red-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
             >
               <div className="flex items-center gap-3 mb-2">
@@ -274,7 +279,7 @@ export default function Footer() {
               </div>
               <div className="text-white text-lg font-bold">89259 31193</div>
               <div className="text-red-100 text-xs">24/7 Response Team</div>
-            </a>
+            </CallLink>
           </div>
 
           {/* Location - Compact */}
