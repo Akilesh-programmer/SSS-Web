@@ -16,6 +16,7 @@ import { SiX } from "react-icons/si";
 import CallModal from "../ui/CallModal";
 import HeroSection from "../ui/HeroSection";
 import useCall from "../../contexts/useCall";
+import useAppointment from "../../contexts/useAppointment";
 import { PHONES } from "../../utils/phone";
 
 const BG1 = "/assets/heroes/main-1.avif";
@@ -89,6 +90,7 @@ const Contact = () => {
   // Modal state for call options
   const [callModalOpen, setCallModalOpen] = useState(false);
   const { startCall } = useCall();
+  const { openAppointment } = useAppointment();
 
   const handleInfoClick = (info) => {
     if (info.id === "hospital-lines") {
@@ -106,10 +108,6 @@ const Contact = () => {
   };
 
   const handleQuickAction = (action) => {
-    if (action.id === "book-appointment") {
-      setCallModalOpen(true);
-      return;
-    }
     try {
       if (typeof action.action === "function") action.action();
       else if (typeof action.action === "string") window.open(action.action);
@@ -125,9 +123,19 @@ const Contact = () => {
       icon: FaCalendarCheck,
       title: "Book Appointment",
       subtitle: "Schedule your visit",
-      action: () => window.open("tel:+916379276131"),
+      action: () => openAppointment(),
       color:
         "bg-gradient-to-r from-emerald-100 to-teal-200 hover:from-emerald-200 hover:to-teal-300 text-emerald-700 hover:text-emerald-800",
+    },
+    {
+      id: "call-now",
+      icon: FaPhone,
+      title: "Call Now",
+      subtitle: PHONES.appointments,
+      action: () =>
+        startCall({ number: PHONES.appointments, label: "the hospital" }),
+      color:
+        "bg-gradient-to-r from-sky-100 to-blue-200 hover:from-sky-200 hover:to-blue-300 text-blue-700 hover:text-blue-800",
     },
     {
       id: "emergency-action",
@@ -208,7 +216,7 @@ const Contact = () => {
             Quick Actions
           </motion.h2>
           <motion.div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 px-4 sm:px-0"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 px-4 sm:px-0"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{
@@ -236,6 +244,15 @@ const Contact = () => {
                 whileTap={{ scale: 0.95 }}
                 className={`${action.color} p-4 sm:p-6 lg:p-8 rounded-xl sm:rounded-2xl shadow-lg cursor-pointer transition-all duration-300 transform hover:shadow-xl min-h-[140px] sm:min-h-[160px] lg:min-h-[180px] flex flex-col justify-center`}
                 onClick={() => handleQuickAction(action)}
+                role="button"
+                tabIndex={0}
+                aria-label={`${action.title}: ${action.subtitle}`}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleQuickAction(action);
+                  }
+                }}
               >
                 <motion.div
                   initial={{ scale: 0 }}

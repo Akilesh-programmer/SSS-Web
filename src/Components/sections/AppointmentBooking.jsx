@@ -1,4 +1,3 @@
-import { useState } from "react";
 import PropTypes from "prop-types";
 import { motion } from "framer-motion";
 import {
@@ -7,9 +6,12 @@ import {
   FaStethoscope,
   FaUserMd,
   FaHospital,
+  FaPhone,
 } from "react-icons/fa";
 import { useCountAnimation } from "../../hooks/useOptimizedAnimations";
-import CallModal from "../ui/CallModal";
+import CallLink from "../ui/CallLink";
+import useAppointment from "../../contexts/useAppointment";
+import { PHONES } from "../../utils/phone";
 
 // Top-level StatItem component (keeps lint happy)
 const StatItem = ({ number, label, icon: Icon, suffix = "" }) => {
@@ -46,7 +48,7 @@ StatItem.propTypes = {
 };
 
 const AppointmentBooking = () => {
-  const [isCallModalOpen, setIsCallModalOpen] = useState(false);
+  const { openAppointment } = useAppointment();
 
   const stats = [
     { number: 150, label: "Hospital Beds", icon: FaHospital, suffix: "+" },
@@ -153,15 +155,26 @@ const AppointmentBooking = () => {
                   with just a few clicks.
                 </p>
 
-                <motion.a
-                  href="tel:+917729888777"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center justify-center gap-2 sm:gap-3 px-6 sm:px-8 lg:px-10 py-3 sm:py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl sm:rounded-2xl text-cta shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer text-center mx-auto"
-                >
-                  <FaCalendarAlt className="text-sm sm:text-base" />
-                  <span>Book Appointment Now</span>
-                </motion.a>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                  <motion.button
+                    type="button"
+                    onClick={() => openAppointment()}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="inline-flex items-center justify-center gap-2 sm:gap-3 px-6 sm:px-8 lg:px-10 py-3 sm:py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl sm:rounded-2xl text-cta shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer text-center"
+                  >
+                    <FaCalendarAlt className="text-sm sm:text-base" aria-hidden="true" />
+                    <span>Book Appointment Now</span>
+                  </motion.button>
+                  <CallLink
+                    number={PHONES.appointments}
+                    label="the hospital"
+                    className="inline-flex items-center justify-center gap-2 sm:gap-3 px-6 sm:px-8 py-3 sm:py-4 bg-white text-emerald-700 border-2 border-emerald-600 hover:bg-emerald-50 rounded-xl sm:rounded-2xl text-cta shadow-md transition-all duration-300 text-center"
+                  >
+                    <FaPhone className="text-sm sm:text-base" aria-hidden="true" />
+                    <span>Call Now</span>
+                  </CallLink>
+                </div>
 
                 {/* Hospital Stats (compact on small screens) */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8 items-stretch">
@@ -182,16 +195,6 @@ const AppointmentBooking = () => {
           </motion.div>
         </div>
       </section>
-
-      {/* Call Modal */}
-      <CallModal
-        isOpen={isCallModalOpen}
-        onClose={() => setIsCallModalOpen(false)}
-        title="Book Appointment"
-        primaryNumber="0424 - 2888777"
-        secondaryNumber="+91 7729 888777"
-        whatsappNumber="+91 7729 888777"
-      />
     </>
   );
 };

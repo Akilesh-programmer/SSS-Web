@@ -5,8 +5,16 @@ const sssLogoLocal = "/assets/logos/sss-logo.avif";
 const sssLogo = sssLogoLocal;
 const logoFullLocal = "/assets/logos/full-logo.avif";
 const logoFull = logoFullLocal;
-import { FaBars, FaTimes, FaAmbulance, FaPhone } from "react-icons/fa";
+import {
+  FaBars,
+  FaTimes,
+  FaAmbulance,
+  FaPhone,
+  FaCalendarCheck,
+} from "react-icons/fa";
 import useCall from "../../contexts/useCall";
+import useAppointment from "../../contexts/useAppointment";
+import CallLink from "./CallLink";
 import { PHONES } from "../../utils/phone";
 
 const Navigation = () => {
@@ -126,6 +134,7 @@ const Navigation = () => {
   }, [location.pathname]);
 
   const { startCall } = useCall();
+  const { openAppointment } = useAppointment();
   const handleEmergencyClick = () => {
     startCall({ number: PHONES.emergency, label: "our 24/7 emergency line" });
   };
@@ -298,8 +307,9 @@ const Navigation = () => {
               {/* Action Buttons - Same continuous flow with small separator */}
               <div className="flex items-center gap-1.5 ml-2">
                 {/* Book Appointment Button */}
-                <motion.a
-                  href="tel:+917729888777"
+                <motion.button
+                  type="button"
+                  onClick={() => openAppointment()}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   className="flex items-center gap-2 px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition-all duration-300 shadow-lg hover:shadow-xl whitespace-nowrap"
@@ -307,11 +317,10 @@ const Navigation = () => {
                     textShadow:
                       "0 1px 3px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.2)",
                   }}
-                  aria-label="Call to book appointment"
                 >
-                  <FaPhone className="text-base shrink-0" />
+                  <FaCalendarCheck className="text-base shrink-0" aria-hidden="true" />
                   <span>Book Appointment</span>
-                </motion.a>
+                </motion.button>
 
                 {/* Emergency Button - Two lines enforced */}
                 <motion.button
@@ -376,18 +385,39 @@ const Navigation = () => {
                 {/* Action Buttons First - Stacked Vertically for Better Mobile UI */}
                 <div className="flex flex-col gap-3 mb-6">
                   {/* Mobile Book Appointment */}
-                  <motion.a
-                    href="tel:+917729888777"
-                    onClick={() => setIsMenuOpen(false)}
+                  <motion.button
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      openAppointment();
+                    }}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className="flex items-center justify-center space-x-3 px-6 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-cta transition-all duration-300 shadow-lg w-full"
                   >
-                    <FaPhone className="text-xl" />
+                    <FaCalendarCheck className="text-xl" aria-hidden="true" />
                     <span className="text-base font-semibold">
                       Book Appointment
                     </span>
-                  </motion.a>
+                  </motion.button>
+
+                  {/* Mobile direct Call Now */}
+                  <CallLink
+                    number={PHONES.appointments}
+                    label="the hospital"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center justify-center space-x-3 px-6 py-4 bg-white hover:bg-emerald-50 text-emerald-700 border-2 border-emerald-600 rounded-xl text-cta transition-all duration-300 shadow-md w-full"
+                  >
+                    <FaPhone className="text-xl" aria-hidden="true" />
+                    <div className="flex flex-col text-center">
+                      <span className="text-base font-semibold leading-tight">
+                        Call Now
+                      </span>
+                      <span className="text-sm opacity-90 leading-tight">
+                        {PHONES.appointments}
+                      </span>
+                    </div>
+                  </CallLink>
 
                   {/* Mobile Emergency Button */}
                   <motion.button

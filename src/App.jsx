@@ -10,6 +10,7 @@ import PageWrapper from "./Components/ui/PageWrapper";
 import FloatingAppointmentButton from "./Components/ui/FloatingAppointmentButton";
 import ErrorBoundary from "./Components/ui/ErrorBoundary";
 import CallProvider from "./contexts/CallProvider";
+import AppointmentProvider from "./contexts/AppointmentProvider";
 import SEO from "./Components/ui/SEO";
 import { PAGE_SEO } from "./data/seoData";
 import { generateAppointmentSchema, generateDoctorListSchema } from "./utils/seo";
@@ -250,6 +251,7 @@ function App() {
   return (
     <ErrorBoundary>
       <CallProvider>
+      <AppointmentProvider>
       <div className="font-primary min-h-screen">
         <ScrollToTop />
 
@@ -293,6 +295,7 @@ function App() {
 
         <FloatingAppointmentButton />
       </div>
+      </AppointmentProvider>
       </CallProvider>
     </ErrorBoundary>
   );
