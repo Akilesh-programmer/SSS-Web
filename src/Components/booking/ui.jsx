@@ -109,7 +109,7 @@ SecondaryButton.propTypes = { children: PropTypes.node, className: PropTypes.str
  */
 export function StepFooter({ children }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 mt-6 border-t border-slate-100 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+    <div className="sticky bottom-0 z-10 -mx-4 mt-6 border-t border-slate-100 bg-white px-4 py-3 shadow-[0_-6px_16px_-12px_rgba(15,23,42,0.25)] sm:-mx-6 sm:px-6">
       <div className="flex items-center justify-between gap-3 [&>*:last-child]:flex-1 sm:[&>*:last-child]:flex-none">
         {children}
       </div>

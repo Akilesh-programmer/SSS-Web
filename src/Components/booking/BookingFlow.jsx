@@ -3,10 +3,12 @@ import PropTypes from "prop-types";
 import {
   FaCalendarCheck,
   FaCheck,
-  FaCommentMedical,
-  FaPhoneAlt,
-  FaShieldAlt,
+  FaHashtag,
+  FaRegCalendarAlt,
+  FaRegClock,
+  FaRupeeSign,
   FaTimes,
+  FaUserMd,
 } from "react-icons/fa";
 import { bookingApi, SLOT_ERRORS } from "../../services/bookingApi";
 import { formatLongDate, formatRupees, formatTime } from "../../utils/bookingFormat";
@@ -73,67 +75,86 @@ function Stepper({ step }) {
 }
 Stepper.propTypes = { step: PropTypes.string.isRequired };
 
-function SummaryRow({ label, children }) {
+function SummaryRow({ icon: Icon, label, children, empty }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="text-right font-medium text-slate-900">{children}</dd>
+    <div className="flex items-center gap-3 py-3">
+      <span
+        aria-hidden="true"
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+          empty ? "bg-slate-100 text-slate-400" : "bg-emerald-50 text-emerald-700"
+        }`}
+      >
+        <Icon className="text-sm" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-slate-500">{label}</p>
+        {empty ? (
+          <p className="mt-0.5 h-4 w-24 rounded border border-dashed border-slate-300" aria-label="Not chosen yet" />
+        ) : (
+          <p className="truncate text-sm font-semibold text-slate-900">{children}</p>
+        )}
+      </div>
     </div>
   );
 }
-SummaryRow.propTypes = { label: PropTypes.string.isRequired, children: PropTypes.node };
-
-const pending = <span className="font-normal text-slate-400">Not chosen yet</span>;
+SummaryRow.propTypes = {
+  icon: PropTypes.elementType.isRequired,
+  label: PropTypes.string.isRequired,
+  children: PropTypes.node,
+  empty: PropTypes.bool,
+};
 
 /** Right-hand summary on large screens: what has been chosen so far. */
 function Summary({ doctor, slot, feePaise, reference }) {
   return (
     <aside
       aria-label="Your appointment"
-      className="hidden w-80 shrink-0 flex-col overflow-y-auto border-l border-slate-100 bg-slate-50/80 p-6 lg:flex"
+      className="hidden w-80 shrink-0 flex-col overflow-y-auto border-l border-slate-100 bg-slate-50 p-5 lg:flex"
     >
-      <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-        Your appointment
-      </p>
-      <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-        {doctor ? (
-          <div className="flex items-center gap-3">
-            <DoctorAvatar doctor={doctor} size="h-14 w-14" />
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-slate-900">{doctor.name}</p>
-              <p className="line-clamp-2 text-sm text-emerald-700">{doctor.specialty}</p>
+      <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70">
+        <div className="bg-gradient-to-br from-emerald-600 to-teal-600 px-5 pb-5 pt-4 text-white">
+          <p className="text-[11px] font-semibold tracking-wider text-emerald-50 uppercase">
+            Your appointment
+          </p>
+          {doctor ? (
+            <div className="mt-3 flex items-center gap-3">
+              <DoctorAvatar doctor={doctor} size="h-14 w-14" ring="ring-2 ring-white/70" />
+              <div className="min-w-0">
+                <p className="truncate font-display text-base font-bold">{doctor.name}</p>
+                <p className="line-clamp-2 text-xs text-emerald-50">{doctor.specialty}</p>
+              </div>
             </div>
-          </div>
-        ) : (
-          <p className="text-sm text-slate-400">Choose a doctor to begin.</p>
-        )}
-        <dl className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
-          <SummaryRow label="Date">{slot ? formatLongDate(slot.date) : pending}</SummaryRow>
-          <SummaryRow label="Time">{slot ? formatTime(slot.time) : pending}</SummaryRow>
-          <SummaryRow label="Consultation fee">
-            {feePaise ? formatRupees(feePaise) : <span className="text-slate-400">—</span>}
+          ) : (
+            <div className="mt-3 flex items-center gap-3">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/15 ring-2 ring-white/40">
+                <FaUserMd aria-hidden="true" className="text-xl" />
+              </span>
+              <p className="text-sm text-emerald-50">Choose a doctor to begin</p>
+            </div>
+          )}
+        </div>
+        <div className="divide-y divide-slate-100 px-4">
+          <SummaryRow icon={FaRegCalendarAlt} label="Date" empty={!slot}>
+            {slot && formatLongDate(slot.date)}
+          </SummaryRow>
+          <SummaryRow icon={FaRegClock} label="Time" empty={!slot}>
+            {slot && formatTime(slot.time)}
+          </SummaryRow>
+          <SummaryRow icon={FaRupeeSign} label="Consultation fee" empty={!feePaise}>
+            {feePaise && formatRupees(feePaise)}
           </SummaryRow>
           {reference && (
-            <SummaryRow label="Reference">
+            <SummaryRow icon={FaHashtag} label="Booking reference">
               <span className="font-mono">{reference}</span>
             </SummaryRow>
           )}
-        </dl>
+        </div>
       </div>
-      <ul className="mt-6 space-y-3 text-sm text-slate-600">
-        <li className="flex gap-3">
-          <FaShieldAlt aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-600" />
-          Secure online payment confirms your slot instantly.
-        </li>
-        <li className="flex gap-3">
-          <FaCommentMedical aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-600" />
-          You get a confirmation SMS with your booking reference.
-        </li>
-        <li className="flex gap-3">
-          <FaPhoneAlt aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-600" />
-          Our team calls you before your visit.
-        </li>
-      </ul>
+      <p className="mt-4 px-1 text-xs leading-relaxed text-slate-500">
+        {slot
+          ? "Check the details, then continue to confirm your visit."
+          : "Your choices appear here as you go."}
+      </p>
     </aside>
   );
 }

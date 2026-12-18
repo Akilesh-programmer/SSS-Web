@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { FaChevronLeft, FaChevronRight, FaCloudSun, FaSun } from "react-icons/fa";
+import { FaChevronLeft, FaChevronRight, FaCloudSun, FaRegCalendarAlt, FaSun } from "react-icons/fa";
+import CalendarPicker from "./CalendarPicker";
 import { bookingApi } from "../../services/bookingApi";
 import { addDays, dateParts, formatLongDate, formatTime } from "../../utils/bookingFormat";
 import {
@@ -41,6 +42,8 @@ export default function SlotStep({ doctor, selected, notice, onFee, onSelect, on
   const [date, setDate] = useState(selected?.date ?? null);
   const [picked, setPicked] = useState(selected ?? null);
   const [attempt, setAttempt] = useState(0);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const closeCalendar = useCallback(() => setCalendarOpen(false), []);
   const slotRefs = useRef([]);
 
   useEffect(() => {
@@ -172,11 +175,24 @@ export default function SlotStep({ doctor, selected, notice, onFee, onSelect, on
           className={`space-y-6 transition-opacity ${loading ? "pointer-events-none opacity-60" : ""}`}
         >
           <section aria-labelledby="pick-date">
-            <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="relative mb-3 flex items-center justify-between gap-3">
               <h4 id="pick-date" className="font-semibold text-slate-900">
                 {monthLabel(days)}
               </h4>
-              <div className="flex gap-1.5">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setCalendarOpen((o) => !o)}
+                  aria-expanded={calendarOpen}
+                  className={`mr-1 inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-semibold ring-1 transition ${
+                    calendarOpen
+                      ? "bg-emerald-50 text-emerald-800 ring-emerald-300"
+                      : "bg-white text-slate-700 ring-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  <FaRegCalendarAlt aria-hidden="true" />
+                  Calendar
+                </button>
                 <button
                   type="button"
                   disabled={!canGoBack}
@@ -198,6 +214,19 @@ export default function SlotStep({ doctor, selected, notice, onFee, onSelect, on
                   <FaChevronRight aria-hidden="true" className="text-xs" />
                 </button>
               </div>
+              {calendarOpen && (
+                <CalendarPicker
+                  value={date}
+                  min={data.minDate}
+                  max={data.maxDate}
+                  onClose={closeCalendar}
+                  onSelect={(d) => {
+                    setFrom(d);
+                    setDate(d);
+                    setCalendarOpen(false);
+                  }}
+                />
+              )}
             </div>
             <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="group" aria-label="Dates">
               {days.map((d) => {

@@ -43,7 +43,7 @@ export default function BookingModal({ isOpen, onClose, doctorWebId }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-stretch justify-center bg-slate-950/55 backdrop-blur-[2px] sm:items-center sm:p-6"
+      className="fixed inset-0 z-[70] flex items-stretch justify-center bg-slate-950/60 sm:items-center sm:p-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
           onClose();

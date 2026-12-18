@@ -1,22 +1,29 @@
 import { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
-import { FaCalendarPlus, FaCheck, FaMapMarkerAlt } from "react-icons/fa";
+import { FaApple, FaCheck, FaGoogle, FaMapMarkerAlt, FaMicrosoft } from "react-icons/fa";
 import { SITE_CONFIG } from "../../config/site";
-import { appointmentIcs, formatLongDate, formatTime } from "../../utils/bookingFormat";
+import {
+  appointmentIcs,
+  formatLongDate,
+  formatTime,
+  googleCalendarUrl,
+  outlookCalendarUrl,
+} from "../../utils/bookingFormat";
 import { PrimaryButton, SecondaryButton } from "./ui";
 
 export default function SuccessStep({ result, onClose }) {
   const headingRef = useRef(null);
   useEffect(() => headingRef.current?.focus(), []);
 
+  const event = {
+    reference: result.reference,
+    doctorName: result.doctor.name,
+    date: result.date,
+    time: result.time,
+    address: SITE_CONFIG.contact.address.full,
+  };
   const addToCalendar = () => {
-    const ics = appointmentIcs({
-      reference: result.reference,
-      doctorName: result.doctor.name,
-      date: result.date,
-      time: result.time,
-      address: SITE_CONFIG.contact.address.full,
-    });
+    const ics = appointmentIcs(event);
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
@@ -75,12 +82,35 @@ export default function SuccessStep({ result, onClose }) {
         A confirmation SMS is on its way. Please bring the reference number to the hospital.
       </p>
 
-      <div className="mt-6 grid gap-2 sm:grid-cols-2">
-        <SecondaryButton onClick={addToCalendar}>
-          <FaCalendarPlus aria-hidden="true" /> Add to calendar
-        </SecondaryButton>
-        <PrimaryButton onClick={onClose}>Done</PrimaryButton>
+      <div className="mt-6 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
+        <p className="text-sm font-semibold text-slate-800">Add to your calendar</p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {[
+            { label: "Google", Icon: FaGoogle, href: googleCalendarUrl(event) },
+            { label: "Outlook", Icon: FaMicrosoft, href: outlookCalendarUrl(event) },
+          ].map(({ label, Icon, href }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:ring-slate-300"
+            >
+              <Icon aria-hidden="true" />
+              {label}
+            </a>
+          ))}
+          <SecondaryButton onClick={addToCalendar} className="min-h-[44px] !px-2 !py-2 text-sm">
+            <FaApple aria-hidden="true" /> Apple / other
+          </SecondaryButton>
+        </div>
+        <p className="mt-2 text-xs text-slate-500">
+          “Apple / other” downloads a calendar file that phones and Outlook desktop can open.
+        </p>
       </div>
+      <PrimaryButton onClick={onClose} className="mt-4 w-full">
+        Done
+      </PrimaryButton>
     </div>
   );
 }

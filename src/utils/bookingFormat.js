@@ -60,3 +60,40 @@ export function appointmentIcs({ reference, doctorName, date, time, address }) {
     "",
   ].join("\r\n");
 }
+
+/** Start/end of the 15-minute visit as UTC "YYYYMMDDTHHMMSSZ" (IST is UTC+5:30). */
+function visitUtc(date, time) {
+  const [y, mo, d] = date.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  const start = new Date(Date.UTC(y, mo - 1, d, h, mi) - 330 * 60000);
+  const end = new Date(start.getTime() + 15 * 60000);
+  return { start, end };
+}
+
+/** Opens a pre-filled event in Google Calendar (works on any computer or phone). */
+export function googleCalendarUrl({ reference, doctorName, date, time, address }) {
+  const { start, end } = visitUtc(date, time);
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `Appointment with ${doctorName}`,
+    dates: `${icsStamp(start)}/${icsStamp(end)}`,
+    details: `SSS Super Speciality Hospital. Booking reference ${reference}.`,
+    location: address,
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
+
+/** Opens a pre-filled event in Outlook on the web (Outlook.com / Microsoft 365). */
+export function outlookCalendarUrl({ reference, doctorName, date, time, address }) {
+  const { start, end } = visitUtc(date, time);
+  const params = new URLSearchParams({
+    path: "/calendar/action/compose",
+    rru: "addevent",
+    subject: `Appointment with ${doctorName}`,
+    startdt: start.toISOString(),
+    enddt: end.toISOString(),
+    body: `SSS Super Speciality Hospital. Booking reference ${reference}.`,
+    location: address,
+  });
+  return `https://outlook.live.com/calendar/0/deeplink/compose?${params}`;
+}
