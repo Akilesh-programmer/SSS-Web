@@ -12,7 +12,7 @@ const FloatingAppointmentButton = () => {
   const { openAppointment } = useAppointment();
 
   return (
-    <div className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-40 flex flex-col items-end gap-3">
+    <div className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-40 flex flex-col items-center gap-3">
       <CallLink
         number={PHONES.appointments}
         label="the hospital"
