@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { FaLock } from "react-icons/fa";
+import { FaLock, FaRegClock, FaShieldAlt } from "react-icons/fa";
 import { bookingApi } from "../../services/bookingApi";
 import { loadRazorpay } from "../../utils/razorpay";
 import { formatLongDate, formatRupees, formatTime } from "../../utils/bookingFormat";
-import { Alert, PrimaryButton, SecondaryButton, Summary } from "./ui";
+import {
+  Alert,
+  MiniSummary,
+  PrimaryButton,
+  SecondaryButton,
+  StepFooter,
+  StepHeading,
+} from "./ui";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -13,7 +20,7 @@ const pad = (n) => String(n).padStart(2, "0");
  * holdExpiresAt; a dismissed or failed payment can be retried with the same order.
  */
 export default function PaymentStep({ booking, doctor, slot, onPaid, onChooseAnotherTime }) {
-  const [status, setStatus] = useState("loading"); // loading | ready | open | verifying | not-completed | verify-error | slot-gone | expired | load-error
+  const [status, setStatus] = useState("loading"); // loading | ready | open | verifying | not-completed | verify-error | slot-gone | load-error
   const [message, setMessage] = useState(null);
   const [now, setNow] = useState(() => Date.now());
   const lastResponse = useRef(null);
@@ -71,8 +78,7 @@ export default function PaymentStep({ booking, doctor, slot, onPaid, onChooseAno
       theme: { color: "#059669" },
       handler: (response) => verify(response),
       modal: {
-        ondismiss: () =>
-          setStatus((s) => (s === "verifying" ? s : "not-completed")),
+        ondismiss: () => setStatus((s) => (s === "verifying" ? s : "not-completed")),
       },
     });
     checkout.on("payment.failed", (resp) => {
@@ -99,65 +105,88 @@ export default function PaymentStep({ booking, doctor, slot, onPaid, onChooseAno
   }, [open]);
 
   const expired = remaining === 0 && !["verifying", "slot-gone", "verify-error"].includes(status);
+  const urgent = remaining < 120;
 
   return (
-    <div className="space-y-4">
-      <Summary doctor={doctor}>
-        {formatLongDate(slot.date)} at {formatTime(slot.time)}
-      </Summary>
+    <div>
+      <MiniSummary doctor={doctor}>
+        {formatLongDate(slot.date)} · {formatTime(slot.time)}
+      </MiniSummary>
+      <StepHeading title="Pay to confirm" subtitle="Your slot is reserved while you pay." />
 
-      <div className="rounded-xl bg-slate-50 p-4 text-sm ring-1 ring-slate-200">
-        <div className="flex items-center justify-between">
-          <span className="text-slate-600">Consultation fee</span>
-          <span className="text-lg font-bold text-slate-900">
-            {formatRupees(booking.payment.amount)}
-          </span>
+      <div className="overflow-hidden rounded-2xl ring-1 ring-slate-200">
+        <div className="flex items-center justify-between gap-4 bg-gradient-to-br from-emerald-600 to-teal-600 p-5 text-white">
+          <div>
+            <p className="text-sm text-emerald-50">Consultation fee</p>
+            <p className="font-display text-3xl font-bold">{formatRupees(booking.payment.amount)}</p>
+          </div>
+          <FaShieldAlt aria-hidden="true" className="text-4xl text-white/30" />
         </div>
-        <div className="mt-1 flex items-center justify-between">
-          <span className="text-slate-600">Booking reference</span>
-          <span className="font-mono text-slate-900">{booking.reference}</span>
-        </div>
+        <dl className="divide-y divide-slate-100 bg-white text-sm">
+          <div className="flex justify-between gap-4 px-5 py-3">
+            <dt className="text-slate-500">Booking reference</dt>
+            <dd className="font-mono font-semibold text-slate-900">{booking.reference}</dd>
+          </div>
+          <div className="flex justify-between gap-4 px-5 py-3 lg:hidden">
+            <dt className="text-slate-500">Appointment</dt>
+            <dd className="text-right font-medium text-slate-900">
+              {formatLongDate(slot.date)}, {formatTime(slot.time)}
+            </dd>
+          </div>
+        </dl>
       </div>
 
       {!expired && status !== "slot-gone" && (
         <div
-          className={`rounded-xl px-4 py-3 text-sm ring-1 ${
-            remaining < 120 ? "bg-amber-50 text-amber-900 ring-amber-200" : "bg-emerald-50 text-emerald-900 ring-emerald-200"
+          className={`mt-4 flex items-center gap-3 rounded-xl px-4 py-3 text-sm ring-1 ${
+            urgent ? "bg-amber-50 text-amber-900 ring-amber-200" : "bg-emerald-50 text-emerald-900 ring-emerald-100"
           }`}
           role="timer"
           aria-live="off"
         >
-          Your slot is held for{" "}
-          <strong className="font-mono text-base">
-            {pad(Math.floor(remaining / 60))}:{pad(remaining % 60)}
-          </strong>
-          . Please complete the payment before then.
+          <FaRegClock aria-hidden="true" className="shrink-0 text-base" />
+          <span>
+            Slot held for{" "}
+            <strong className="font-mono text-base tabular-nums">
+              {pad(Math.floor(remaining / 60))}:{pad(remaining % 60)}
+            </strong>{" "}
+            — complete the payment before then.
+          </span>
         </div>
       )}
 
-      {status === "verifying" && <Alert tone="info">Confirming your payment… please don&apos;t close this window.</Alert>}
-      {status === "not-completed" && !expired && (
-        <Alert tone="warning">
-          <strong>Payment not completed.</strong> {message ?? "No money was taken."} You can try again while your slot is held.
-        </Alert>
-      )}
-      {status === "load-error" && <Alert>{message}</Alert>}
-      {status === "verify-error" && (
-        <Alert>
-          {message} If money was deducted, your booking is safe: try again, or call us with reference{" "}
-          <strong>{booking.reference}</strong>.
-        </Alert>
-      )}
-      {status === "slot-gone" && <Alert tone="warning">{message}</Alert>}
-      {expired && (
-        <Alert tone="warning">
-          Your hold has run out and the slot is no longer reserved. Please choose a time again.
-          If you were charged, we will confirm or refund it automatically; you can also call us with
-          reference <strong>{booking.reference}</strong>.
-        </Alert>
-      )}
+      <div className="mt-4 space-y-3">
+        {status === "verifying" && (
+          <Alert tone="info">Confirming your payment… please don&apos;t close this window.</Alert>
+        )}
+        {status === "not-completed" && !expired && (
+          <Alert tone="warning" title="Payment not completed">
+            {message ?? "No money was taken."} You can try again while your slot is held.
+          </Alert>
+        )}
+        {status === "load-error" && <Alert title="Payment window didn't open">{message}</Alert>}
+        {status === "verify-error" && (
+          <Alert title="We couldn't confirm the payment yet">
+            {message} If money was deducted, your booking is safe: try again, or call us with
+            reference <strong>{booking.reference}</strong>.
+          </Alert>
+        )}
+        {status === "slot-gone" && <Alert tone="warning">{message}</Alert>}
+        {expired && (
+          <Alert tone="warning" title="Your hold has run out">
+            The slot is no longer reserved. Please choose a time again. If you were charged, we will
+            confirm or refund it automatically; you can also call us with reference{" "}
+            <strong>{booking.reference}</strong>.
+          </Alert>
+        )}
+      </div>
 
-      <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-between">
+      <p className="mt-4 flex items-center gap-2 text-xs text-slate-500">
+        <FaLock aria-hidden="true" />
+        Payments are processed securely by Razorpay: UPI, cards and net banking.
+      </p>
+
+      <StepFooter>
         <SecondaryButton disabled={busy} onClick={() => onChooseAnotherTime(null)}>
           Choose another time
         </SecondaryButton>
@@ -167,15 +196,14 @@ export default function PaymentStep({ booking, doctor, slot, onPaid, onChooseAno
           !expired &&
           status !== "slot-gone" && (
             <PrimaryButton busy={busy || status === "loading"} disabled={status === "open"} onClick={open}>
-              <FaLock aria-hidden="true" />
-              {status === "not-completed" || status === "load-error" ? "Try payment again" : `Pay ${formatRupees(booking.payment.amount)}`}
+              <FaLock aria-hidden="true" className="text-sm" />
+              {status === "not-completed" || status === "load-error"
+                ? "Try payment again"
+                : `Pay ${formatRupees(booking.payment.amount)}`}
             </PrimaryButton>
           )
         )}
-      </div>
-      <p className="text-center text-xs text-slate-500">
-        Payments are processed securely by Razorpay (UPI, cards, net banking).
-      </p>
+      </StepFooter>
     </div>
   );
 }

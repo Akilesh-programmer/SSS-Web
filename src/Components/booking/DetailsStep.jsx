@@ -1,23 +1,31 @@
 import { useId, useState } from "react";
 import PropTypes from "prop-types";
+import { FaLock } from "react-icons/fa";
 import { formatLongDate, formatRupees, formatTime } from "../../utils/bookingFormat";
 import { validatePatient } from "../../utils/bookingPatient";
-import { Alert, PrimaryButton, SecondaryButton, Summary } from "./ui";
+import {
+  Alert,
+  MiniSummary,
+  PrimaryButton,
+  SecondaryButton,
+  StepFooter,
+  StepHeading,
+} from "./ui";
 
 function Field({ id, label, error, hint, optional, children }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
         {label}
-        {optional && <span className="font-normal text-slate-500"> (optional)</span>}
+        {optional && <span className="font-normal text-slate-400"> (optional)</span>}
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="mt-1 text-xs text-rose-700">
+        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-rose-600">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
+        <p id={`${id}-hint`} className="mt-1.5 text-xs text-slate-500">
           {hint}
         </p>
       ) : null}
@@ -34,11 +42,27 @@ Field.propTypes = {
 };
 
 const inputClass = (error) =>
-  `block w-full rounded-xl border-0 bg-white px-3 py-2.5 text-base sm:text-sm ring-1 focus:ring-2 focus:ring-emerald-600 ${
-    error ? "ring-rose-400" : "ring-slate-300"
+  `block w-full rounded-xl border-0 bg-white px-3.5 py-3 text-base text-slate-900 ring-1 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 sm:text-sm ${
+    error ? "ring-rose-400" : "ring-slate-200"
   }`;
 
-export default function DetailsStep({ doctor, slot, feePaise, value, onChange, onBack, onSubmit, submitting, error }) {
+const GENDERS = [
+  { value: "female", label: "Female" },
+  { value: "male", label: "Male" },
+  { value: "other", label: "Other" },
+];
+
+export default function DetailsStep({
+  doctor,
+  slot,
+  feePaise,
+  value,
+  onChange,
+  onBack,
+  onSubmit,
+  submitting,
+  error,
+}) {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState(false);
   const uid = useId();
@@ -59,7 +83,11 @@ export default function DetailsStep({ doctor, slot, feePaise, value, onChange, o
     setErrors(found);
     if (Object.keys(found).length > 0) {
       const first = Object.keys(found)[0];
-      document.getElementById(id(first))?.focus();
+      const target =
+        first === "gender"
+          ? document.querySelector(`[name="${id("gender")}"]`)
+          : document.getElementById(id(first));
+      target?.focus();
       return;
     }
     onSubmit({
@@ -76,10 +104,11 @@ export default function DetailsStep({ doctor, slot, feePaise, value, onChange, o
   };
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
-      <Summary doctor={doctor}>
-        {formatLongDate(slot.date)} at {formatTime(slot.time)}
-      </Summary>
+    <form onSubmit={submit} noValidate>
+      <MiniSummary doctor={doctor}>
+        {formatLongDate(slot.date)} · {formatTime(slot.time)}
+      </MiniSummary>
+      <StepHeading title="Patient details" subtitle="Who is the appointment for?" />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -93,60 +122,86 @@ export default function DetailsStep({ doctor, slot, feePaise, value, onChange, o
               aria-invalid={Boolean(errors.name)}
               aria-describedby={describe("name")}
               className={inputClass(errors.name)}
+              placeholder="As on the ID card"
             />
           </Field>
         </div>
-        <Field id={id("phone")} label="Mobile number" error={errors.phone} hint="We will call and send the confirmation SMS here.">
-          <div className="flex">
-            <span className="inline-flex items-center rounded-l-xl bg-slate-50 px-3 text-sm text-slate-600 ring-1 ring-slate-300">
-              +91
-            </span>
-            <input
-              id={id("phone")}
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              maxLength={16}
-              value={value.phone}
-              onChange={(e) => set({ phone: e.target.value })}
-              aria-invalid={Boolean(errors.phone)}
-              aria-describedby={describe("phone") ?? `${id("phone")}-hint`}
-              className={`${inputClass(errors.phone)} rounded-l-none`}
-              placeholder="98765 43210"
-            />
-          </div>
+        <div className="sm:col-span-2">
+          <Field
+            id={id("phone")}
+            label="Mobile number"
+            error={errors.phone}
+            hint="We will call you and send the confirmation SMS to this number."
+          >
+            <div className="flex">
+              <span className="inline-flex items-center rounded-l-xl bg-slate-50 px-3.5 text-sm font-medium text-slate-600 ring-1 ring-slate-200">
+                +91
+              </span>
+              <input
+                id={id("phone")}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                maxLength={16}
+                value={value.phone}
+                onChange={(e) => set({ phone: e.target.value })}
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={describe("phone") ?? `${id("phone")}-hint`}
+                className={`${inputClass(errors.phone)} rounded-l-none`}
+                placeholder="10-digit mobile number"
+              />
+            </div>
+          </Field>
+        </div>
+        <Field id={id("age")} label="Age" error={errors.age}>
+          <input
+            id={id("age")}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={120}
+            value={value.age}
+            onChange={(e) => set({ age: e.target.value })}
+            aria-invalid={Boolean(errors.age)}
+            aria-describedby={describe("age")}
+            className={inputClass(errors.age)}
+            placeholder="Years"
+          />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field id={id("age")} label="Age" error={errors.age}>
-            <input
-              id={id("age")}
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={120}
-              value={value.age}
-              onChange={(e) => set({ age: e.target.value })}
-              aria-invalid={Boolean(errors.age)}
-              aria-describedby={describe("age")}
-              className={inputClass(errors.age)}
-            />
-          </Field>
-          <Field id={id("gender")} label="Gender" error={errors.gender}>
-            <select
-              id={id("gender")}
-              value={value.gender}
-              onChange={(e) => set({ gender: e.target.value })}
-              aria-invalid={Boolean(errors.gender)}
-              aria-describedby={describe("gender")}
-              className={inputClass(errors.gender)}
-            >
-              <option value="">Select</option>
-              <option value="female">Female</option>
-              <option value="male">Male</option>
-              <option value="other">Other</option>
-            </select>
-          </Field>
-        </div>
+        <fieldset>
+          <legend className="mb-1.5 block text-sm font-medium text-slate-700">Gender</legend>
+          <div
+            className={`grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 ${errors.gender ? "ring-1 ring-rose-400" : ""}`}
+            role="radiogroup"
+            aria-describedby={describe("gender")}
+          >
+            {GENDERS.map((g) => (
+              <label
+                key={g.value}
+                className={`flex min-h-[42px] cursor-pointer items-center justify-center rounded-lg text-sm font-medium transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-emerald-600 ${
+                  value.gender === g.value
+                    ? "bg-white text-emerald-700 shadow-sm ring-1 ring-emerald-200"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={id("gender")}
+                  value={g.value}
+                  checked={value.gender === g.value}
+                  onChange={() => set({ gender: g.value })}
+                  className="sr-only"
+                />
+                {g.label}
+              </label>
+            ))}
+          </div>
+          {errors.gender && (
+            <p id={`${id("gender")}-error`} className="mt-1.5 text-xs font-medium text-rose-600">
+              {errors.gender}
+            </p>
+          )}
+        </fieldset>
         <div className="sm:col-span-2">
           <Field id={id("email")} label="Email" optional error={errors.email}>
             <input
@@ -159,6 +214,7 @@ export default function DetailsStep({ doctor, slot, feePaise, value, onChange, o
               aria-invalid={Boolean(errors.email)}
               aria-describedby={describe("email")}
               className={inputClass(errors.email)}
+              placeholder="name@example.com"
             />
           </Field>
         </div>
@@ -172,13 +228,16 @@ export default function DetailsStep({ doctor, slot, feePaise, value, onChange, o
               onChange={(e) => set({ reason: e.target.value })}
               aria-describedby={describe("reason")}
               className={inputClass(errors.reason)}
+              placeholder="e.g. knee pain for two weeks"
             />
           </Field>
         </div>
       </div>
 
-      <div>
-        <label className="flex items-start gap-3 text-sm text-slate-700">
+      <div
+        className={`mt-5 rounded-2xl p-4 ring-1 ${errors.consent ? "bg-rose-50/60 ring-rose-200" : "bg-slate-50 ring-slate-100"}`}
+      >
+        <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-slate-700">
           <input
             id={id("consent")}
             type="checkbox"
@@ -195,20 +254,25 @@ export default function DetailsStep({ doctor, slot, feePaise, value, onChange, o
           </span>
         </label>
         {errors.consent && (
-          <p id={`${id("consent")}-error`} className="mt-1 pl-8 text-xs text-rose-700">
+          <p id={`${id("consent")}-error`} className="mt-1.5 pl-8 text-xs font-medium text-rose-600">
             {errors.consent}
           </p>
         )}
       </div>
 
-      {error && <Alert>{error}</Alert>}
+      {error && (
+        <div className="mt-4">
+          <Alert>{error}</Alert>
+        </div>
+      )}
 
-      <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-between">
+      <StepFooter>
         <SecondaryButton onClick={onBack}>Change time</SecondaryButton>
         <PrimaryButton type="submit" busy={submitting}>
+          <FaLock aria-hidden="true" className="text-sm" />
           {feePaise ? `Continue to pay ${formatRupees(feePaise)}` : "Continue to payment"}
         </PrimaryButton>
-      </div>
+      </StepFooter>
     </form>
   );
 }
