@@ -305,39 +305,31 @@ const Navigation = () => {
               })}
 
               {/* Action Buttons - Same continuous flow with small separator */}
-              <div className="flex items-center gap-1.5 ml-2">
-                {/* Book Appointment Button */}
+              <div className="flex items-center gap-1.5 2xl:gap-2 ml-2 2xl:ml-3">
+                {/* Book Appointment: the main action */}
                 <motion.button
                   type="button"
                   onClick={() => openAppointment()}
-                  whileHover={{ scale: 1.02 }}
+                  whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.98 }}
-                  className="flex items-center gap-2 px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition-all duration-300 shadow-lg hover:shadow-xl whitespace-nowrap"
-                  style={{
-                    textShadow:
-                      "0 1px 3px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.2)",
-                  }}
+                  className="flex h-11 items-center gap-2 rounded-xl bg-emerald-600 px-3.5 2xl:px-4 text-sm font-semibold text-white shadow-md shadow-emerald-600/25 transition-colors hover:bg-emerald-700 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                 >
                   <FaCalendarCheck className="text-base shrink-0" aria-hidden="true" />
                   <span>Book Appointment</span>
                 </motion.button>
 
-                {/* Call Now - the one number for calls (emergency has its own) */}
+                {/* Call Now: the one number for calls (emergency has its own) */}
                 <CallLink
                   number={PHONES.appointments}
                   label="the hospital"
-                  className="flex items-center gap-2 px-3 py-2.5 2xl:py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition-all duration-300 shadow-lg hover:shadow-xl whitespace-nowrap hover:scale-[1.02] active:scale-[0.98]"
-                  style={{
-                    textShadow:
-                      "0 1px 3px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.2)",
-                  }}
+                  className="flex h-11 items-center gap-2 rounded-xl bg-white px-3 2xl:px-3.5 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-600/40 shadow-sm transition hover:-translate-y-px hover:bg-emerald-50 hover:ring-emerald-600 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                   aria-label={`Call now: ${PHONES.appointments}`}
                 >
-                  <FaPhone className="text-base shrink-0" aria-hidden="true" />
+                  <FaPhone className="text-sm shrink-0" aria-hidden="true" />
                   {/* The number shows only where there is room (2xl); the call always goes to it. */}
                   <span className="flex flex-col text-left leading-tight">
                     <span className="2xl:text-xs font-bold">Call Now</span>
-                    <span className="hidden 2xl:block text-[11px] opacity-95 font-medium">
+                    <span className="hidden 2xl:block text-[11px] font-medium text-emerald-600">
                       {PHONES.appointments}
                     </span>
                   </span>
@@ -346,13 +338,9 @@ const Navigation = () => {
                 {/* Emergency Button - Two lines enforced */}
                 <motion.button
                   onClick={handleEmergencyClick}
-                  whileHover={{ scale: 1.02 }}
+                  whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.98 }}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition-all duration-300 shadow-lg hover:shadow-xl whitespace-nowrap"
-                  style={{
-                    textShadow:
-                      "0 1px 3px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.2)",
-                  }}
+                  className="flex h-11 items-center gap-2 rounded-xl bg-red-600 px-3 2xl:px-3.5 text-sm font-semibold text-white shadow-md shadow-red-600/25 transition-colors hover:bg-red-700 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                   aria-label="Emergency contact"
                 >
                   <FaAmbulance className="text-base shrink-0 animate-pulse" />
