@@ -1,5 +1,7 @@
 /**
- * Loads Razorpay Checkout only when the payment step opens (BUILD_BRIEF §6), once per page.
+ * Loads Razorpay Checkout once per page, only inside the booking flow (BUILD_BRIEF §6):
+ * preloaded when the patient-details step opens so the payment window is ready by the time
+ * the patient reaches it, and awaited on the payment step.
  */
 const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 let loading = null;
@@ -30,4 +32,9 @@ export function loadRazorpay() {
     });
   }
   return loading;
+}
+
+/** Starts loading Checkout in the background; a failure is reported later by loadRazorpay(). */
+export function preloadRazorpay() {
+  loadRazorpay().catch(() => {});
 }

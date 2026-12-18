@@ -1,8 +1,9 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import PropTypes from "prop-types";
 import { FaLock } from "react-icons/fa";
 import { formatLongDate, formatRupees, formatTime } from "../../utils/bookingFormat";
 import { validatePatient } from "../../utils/bookingPatient";
+import { preloadRazorpay } from "../../utils/razorpay";
 import {
   Alert,
   MiniSummary,
@@ -63,6 +64,7 @@ export default function DetailsStep({
   submitting,
   error,
 }) {
+  useEffect(preloadRazorpay, []);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState(false);
   const uid = useId();
