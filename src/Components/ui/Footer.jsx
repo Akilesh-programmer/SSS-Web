@@ -213,18 +213,10 @@ export default function Footer() {
                 </p>
                 <div className="space-y-1">
                   <CallLink
-                    number={PHONES.hospital}
-                    label="the hospital"
-                    className="flex items-center gap-2 text-teal-300 hover:text-teal-200 transition-colors text-sm"
-                    itemProp="telephone"
-                  >
-                    <FaPhoneAlt className="text-xs" />
-                    0424 - 2888777
-                  </CallLink>
-                  <CallLink
                     number={PHONES.appointments}
                     label="the hospital"
                     className="flex items-center gap-2 text-teal-300 hover:text-teal-200 transition-colors text-sm"
+                    itemProp="telephone"
                   >
                     <FaPhoneAlt className="text-xs" />
                     +91 7729 888777

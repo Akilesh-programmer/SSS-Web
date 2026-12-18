@@ -239,7 +239,7 @@ const Navigation = () => {
                     >
                       <Link
                         to={item.path}
-                        className={`relative group px-3 py-2 rounded-lg transition-all duration-200 text-sm font-medium whitespace-nowrap ${
+                        className={`relative group px-2 2xl:px-3 py-2 rounded-lg transition-all duration-200 text-sm font-medium whitespace-nowrap ${
                           isActive
                             ? "text-blue-600 bg-blue-50 font-semibold"
                             : "text-gray-700 hover:text-blue-600 hover:bg-gray-50"
@@ -290,7 +290,7 @@ const Navigation = () => {
                   <Link
                     key={item.name}
                     to={item.path}
-                    className={`relative group px-3 py-2 rounded-lg transition-all duration-200 text-sm font-medium whitespace-nowrap ${
+                    className={`relative group px-2 2xl:px-3 py-2 rounded-lg transition-all duration-200 text-sm font-medium whitespace-nowrap ${
                       isActive
                         ? "text-blue-600 bg-blue-50 font-semibold"
                         : "text-gray-700 hover:text-blue-600 hover:bg-gray-50"
@@ -321,6 +321,27 @@ const Navigation = () => {
                   <FaCalendarCheck className="text-base shrink-0" aria-hidden="true" />
                   <span>Book Appointment</span>
                 </motion.button>
+
+                {/* Call Now - the one number for calls (emergency has its own) */}
+                <CallLink
+                  number={PHONES.appointments}
+                  label="the hospital"
+                  className="flex items-center gap-2 px-3 py-2.5 2xl:py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition-all duration-300 shadow-lg hover:shadow-xl whitespace-nowrap hover:scale-[1.02] active:scale-[0.98]"
+                  style={{
+                    textShadow:
+                      "0 1px 3px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.2)",
+                  }}
+                  aria-label={`Call now: ${PHONES.appointments}`}
+                >
+                  <FaPhone className="text-base shrink-0" aria-hidden="true" />
+                  {/* The number shows only where there is room (2xl); the call always goes to it. */}
+                  <span className="flex flex-col text-left leading-tight">
+                    <span className="2xl:text-xs font-bold">Call Now</span>
+                    <span className="hidden 2xl:block text-[11px] opacity-95 font-medium">
+                      {PHONES.appointments}
+                    </span>
+                  </span>
+                </CallLink>
 
                 {/* Emergency Button - Two lines enforced */}
                 <motion.button

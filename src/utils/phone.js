@@ -4,11 +4,9 @@
 
 /** Numbers shown on the site (display form) — keep in sync with SITE_CONFIG.contact. */
 export const PHONES = {
-  /** Appointments / general enquiries (mobile, also WhatsApp) */
+  /** The one number every "Call Now" button dials (appointments and enquiries; also WhatsApp) */
   appointments: "+91 7729 888777",
-  /** Hospital landline */
-  hospital: "0424 - 2888777",
-  /** 24/7 emergency */
+  /** 24/7 emergency: used only by the Emergency buttons */
   emergency: "+91 89259 31193",
 };
 
