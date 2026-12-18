@@ -134,8 +134,12 @@ export const SITE_CONFIG = {
     enableTestimonials: true,
     enableVirtualTour: true,
     enableAppointmentBooking: true,
-    // Online booking with payment (SSS-Appointments API). Off unless VITE_ONLINE_BOOKING=true.
-    onlineBooking: import.meta.env.VITE_ONLINE_BOOKING === "true",
+    // Online booking with payment (SSS-Appointments API). VITE_ONLINE_BOOKING=true/false decides;
+    // if unset it is on in local development (npm run dev) and off in production builds, so the
+    // live site does not offer booking before the API is hosted.
+    onlineBooking: import.meta.env.VITE_ONLINE_BOOKING
+      ? import.meta.env.VITE_ONLINE_BOOKING === "true"
+      : import.meta.env.DEV,
     enableNewsletter: false,
     enableBlog: false,
     enableCookieConsent: false,
@@ -144,7 +148,10 @@ export const SITE_CONFIG = {
 
   // API Endpoints (if applicable)
   api: {
-    baseUrl: import.meta.env.VITE_API_URL || "https://api.ssshospitals.in",
+    // VITE_API_URL wins; otherwise the local API in `npm run dev`, the real one in production builds.
+    baseUrl:
+      import.meta.env.VITE_API_URL ||
+      (import.meta.env.DEV ? "http://localhost:4000" : "https://api.ssshospitals.in"),
     endpoints: {
       appointments: "/api/appointments",
       contact: "/api/contact",

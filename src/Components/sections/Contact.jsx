@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
 import {
   FaMapMarkerAlt,
   FaPhone,
@@ -13,7 +12,6 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import { SiX } from "react-icons/si";
-import CallModal from "../ui/CallModal";
 import HeroSection from "../ui/HeroSection";
 import useCall from "../../contexts/useCall";
 import useAppointment from "../../contexts/useAppointment";
@@ -51,10 +49,10 @@ const Contact = () => {
     {
       id: "hospital-lines",
       icon: FaPhone,
-      title: "Hospital Lines",
-      primary: "0424 - 2888777",
-      secondary: "+91 7729 888777",
-      // modal-driven; handled by component state
+      title: "Call Us",
+      primary: PHONES.appointments,
+      secondary: "Appointments & enquiries",
+      // calls PHONES.appointments; handled in handleInfoClick
       action: null,
       urgent: false,
     },
@@ -87,14 +85,12 @@ const Contact = () => {
     },
   ];
 
-  // Modal state for call options
-  const [callModalOpen, setCallModalOpen] = useState(false);
   const { startCall } = useCall();
   const { openAppointment } = useAppointment();
 
   const handleInfoClick = (info) => {
     if (info.id === "hospital-lines") {
-      setCallModalOpen(true);
+      startCall({ number: PHONES.appointments, label: "the hospital" });
       return;
     }
     if (!info.action) return;
@@ -407,16 +403,6 @@ const Contact = () => {
             ))}
           </motion.div>
         </motion.section>
-
-        {/* Call Modal */}
-        <CallModal
-          isOpen={callModalOpen}
-          onClose={() => setCallModalOpen(false)}
-          title="Contact SSS Hospital"
-          primaryNumber="0424 - 2888777"
-          secondaryNumber="+91 7729 888777"
-          whatsappNumber="+91 7729 888777"
-        />
       </div>
     </div>
   );

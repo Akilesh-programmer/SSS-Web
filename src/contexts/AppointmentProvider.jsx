@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { AppointmentContext } from "./appointmentContext";
-import CallModal from "../Components/ui/CallModal";
+import useCall from "./useCall";
 import { PHONES } from "../utils/phone";
 import { SITE_CONFIG } from "../config/site";
 
@@ -9,15 +9,27 @@ import { SITE_CONFIG } from "../config/site";
 const BookingModal = lazy(() => import("../Components/booking/BookingModal"));
 
 /**
- * Owns the "Book Appointment" dialog for the whole site. With VITE_ONLINE_BOOKING=true it opens
- * the online booking flow; otherwise booking is by phone/WhatsApp through the call options modal.
+ * Owns "Book Appointment" for the whole site. With online booking on (SITE_CONFIG.flags.onlineBooking)
+ * it opens the online booking flow; with it off it calls the appointments number directly.
  */
 export default function AppointmentProvider({ children }) {
   const [state, setState] = useState({ open: false, doctorWebId: null, session: 0 });
+  const { startCall } = useCall();
 
-  const openAppointment = useCallback((options = {}) => {
-    setState((s) => ({ open: true, doctorWebId: options.doctorWebId ?? null, session: s.session + 1 }));
-  }, []);
+  const openAppointment = useCallback(
+    (options = {}) => {
+      if (!SITE_CONFIG.flags.onlineBooking) {
+        startCall({ number: PHONES.appointments, label: "our appointments desk" });
+        return;
+      }
+      setState((s) => ({
+        open: true,
+        doctorWebId: options.doctorWebId ?? null,
+        session: s.session + 1,
+      }));
+    },
+    [startCall]
+  );
   const closeAppointment = useCallback(
     () => setState((s) => ({ ...s, open: false, doctorWebId: null })),
     []
@@ -31,26 +43,15 @@ export default function AppointmentProvider({ children }) {
   return (
     <AppointmentContext.Provider value={value}>
       {children}
-      {SITE_CONFIG.flags.onlineBooking ? (
-        state.open && (
-          <Suspense fallback={null}>
-            <BookingModal
-              key={state.session}
-              isOpen={state.open}
-              onClose={closeAppointment}
-              doctorWebId={state.doctorWebId ?? undefined}
-            />
-          </Suspense>
-        )
-      ) : (
-        <CallModal
-          isOpen={state.open}
-          onClose={closeAppointment}
-          title="Book an Appointment"
-          primaryNumber={PHONES.appointments}
-          secondaryNumber={PHONES.hospital}
-          whatsappNumber={PHONES.appointments}
-        />
+      {state.open && (
+        <Suspense fallback={null}>
+          <BookingModal
+            key={state.session}
+            isOpen={state.open}
+            onClose={closeAppointment}
+            doctorWebId={state.doctorWebId ?? undefined}
+          />
+        </Suspense>
       )}
     </AppointmentContext.Provider>
   );
